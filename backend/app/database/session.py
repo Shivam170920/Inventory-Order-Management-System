@@ -2,9 +2,19 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql://postgres:password@localhost:5432/inventory",
+
+def _normalize_database_url(url: str) -> str:
+    """Neon/Render often provide postgres://; SQLAlchemy 2 expects postgresql://."""
+    if url.startswith("postgres://"):
+        return "postgresql://" + url[len("postgres://") :]
+    return url
+
+
+DATABASE_URL = _normalize_database_url(
+    os.getenv(
+        "DATABASE_URL",
+        "postgresql://postgres:password@localhost:5432/inventory",
+    )
 )
 
 engine = create_engine(DATABASE_URL)

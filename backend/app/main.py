@@ -1,3 +1,4 @@
+import logging
 import os
 import time
 
@@ -7,16 +8,32 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import customers, dashboard, orders, products
 from app.database.session import Base, engine
 
+logger = logging.getLogger(__name__)
+
+DEFAULT_CORS_ORIGINS = "http://localhost:3000,http://localhost:5173"
+
+
+def get_cors_origins() -> list[str]:
+    """Parse CORS_ORIGINS (comma-separated). Strips spaces and trailing slashes."""
+    raw = os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS)
+    origins: list[str] = []
+    for part in raw.split(","):
+        origin = part.strip().rstrip("/")
+        if origin:
+            origins.append(origin)
+    return origins
+
+
 app = FastAPI(
     title="Inventory & Order Management API",
     description="REST API for products, customers, and orders",
     version="1.0.0",
 )
 
-cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:5173").split(",")
+cors_origins = get_cors_origins()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in cors_origins],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -41,6 +58,7 @@ def init_db(max_retries: int = 30, delay: float = 2.0):
 
 @app.on_event("startup")
 def on_startup():
+    logger.info("CORS allow_origins: %s", cors_origins)
     init_db()
 
 

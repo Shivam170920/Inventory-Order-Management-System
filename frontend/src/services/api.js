@@ -2,6 +2,16 @@ import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
+const PLACEHOLDER_HOSTS = ['your-render-backend-url', 'your-backend.onrender.com'];
+if (
+  import.meta.env.PROD &&
+  PLACEHOLDER_HOSTS.some((host) => API_URL.includes(host))
+) {
+  console.error(
+    '[inventory] VITE_API_URL is still a placeholder. In Vercel → Settings → Environment Variables, set VITE_API_URL to your real Render URL (e.g. https://inventory-api.onrender.com), then redeploy.',
+  );
+}
+
 const api = axios.create({
   baseURL: API_URL,
   headers: { 'Content-Type': 'application/json' },
