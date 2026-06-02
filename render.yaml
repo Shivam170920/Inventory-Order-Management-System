@@ -9,4 +9,4 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGINS
-        sync: false
+        value: https://inventory-order-management-system-three-alpha.vercel.app

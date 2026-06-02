@@ -10,18 +10,28 @@ from app.database.session import Base, engine
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_CORS_ORIGINS = "http://localhost:3000,http://localhost:5173"
+# Always allowed (even if Render has CORS_ORIGINS unset or empty).
+BUILTIN_CORS_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "https://inventory-order-management-system-three-alpha.vercel.app",
+]
 
 
 def get_cors_origins() -> list[str]:
-    """Parse CORS_ORIGINS (comma-separated). Strips spaces and trailing slashes."""
-    raw = os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS)
-    origins: list[str] = []
+    """Merge built-in origins with CORS_ORIGINS (comma-separated)."""
+    # On Render, CORS_ORIGINS="" is still "set" and must not wipe allowed origins.
+    raw = (os.getenv("CORS_ORIGINS") or "").strip()
+    merged: list[str] = list(BUILTIN_CORS_ORIGINS)
+    seen = set(merged)
+
     for part in raw.split(","):
         origin = part.strip().rstrip("/")
-        if origin:
-            origins.append(origin)
-    return origins
+        if origin and origin not in seen:
+            seen.add(origin)
+            merged.append(origin)
+
+    return merged
 
 
 app = FastAPI(
